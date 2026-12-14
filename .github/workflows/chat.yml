@@ -1,0 +1,48 @@
+name: Chat starter
+
+on:
+  push:
+    branches: [master]
+    paths: ['chat/**', '.github/workflows/chat.yml']
+  pull_request:
+    branches: [master]
+    paths: ['chat/**', '.github/workflows/chat.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: chat
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: chat/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run build
+      - name: Verify assets work from a subdirectory
+        run: |
+          test -s build/index.html
+          node --input-type=module <<'JS'
+          import { readFileSync, statSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+
+          const html = readFileSync('build/index.html', 'utf8');
+          const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map(match => match[1]);
+          assert(assets.some(file => file.endsWith('.js')), 'Missing JavaScript bundle');
+          for (const file of assets) {
+            assert(file.startsWith('./assets/'), file);
+            assert(statSync('build/' + file).size > 0, file);
+          }
+          JS

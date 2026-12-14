@@ -4,6 +4,12 @@ This folder contains code for a web app that allows users to chat in real-time (
 
 The below questions should be answered regarding your submission!
 
+## Local development
+
+Use Node.js 24 in the `chat` directory. Run `npm ci` and `npm start` to open the starter on port 3000. Edit `src/App.jsx` to build the chat interface. Run `npm test` and `npm run build` to verify it. The site builds into `build/` with relative asset paths.
+
+The starter has no Firebase imports. Add the current Firebase web SDK when implementing the chat connection.
+
 ##### Did you receive help from any other sources (classmates, etc)? If so, please list who (be specific!). #####
 > Answer goes here!
 
