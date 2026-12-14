@@ -34,5 +34,15 @@ jobs:
       - name: Verify assets work from a subdirectory
         run: |
           test -s build/index.html
-          grep -F 'src="./assets/' build/index.html
-          grep -F 'href="./assets/' build/index.html
+          node --input-type=module <<'JS'
+          import { readFileSync, statSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+
+          const html = readFileSync('build/index.html', 'utf8');
+          const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map(match => match[1]);
+          assert(assets.some(file => file.endsWith('.js')), 'Missing JavaScript bundle');
+          for (const file of assets) {
+            assert(file.startsWith('./assets/'), file);
+            assert(statSync('build/' + file).size > 0, file);
+          }
+          JS
