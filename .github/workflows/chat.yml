@@ -1,0 +1,38 @@
+name: Chat starter
+
+on:
+  push:
+    branches: [master]
+    paths: ['chat/**', '.github/workflows/chat.yml']
+  pull_request:
+    branches: [master]
+    paths: ['chat/**', '.github/workflows/chat.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: chat
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: chat/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run build
+      - name: Verify assets work from a subdirectory
+        run: |
+          test -s build/index.html
+          grep -F 'src="./assets/' build/index.html
+          grep -F 'href="./assets/' build/index.html

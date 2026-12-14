@@ -8,7 +8,7 @@ class App extends React.Component {
       <div>
         <h1>Hello React!</h1>
         <p>If you can see this, then things are working!</p>
-        <p>Modify the <code>src/App.js</code> file to define your components</p>
+        <p>Modify the <code>src/App.jsx</code> file to define your components</p>
       </div>
     );
   }
